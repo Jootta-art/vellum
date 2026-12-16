@@ -1,0 +1,12 @@
+# chave de assinatura e artefatos de build — NUNCA versionar
+vellum-apk/build/vellum.keystore
+vellum-apk/build/classes/
+vellum-apk/build/dex/
+vellum-apk/build/compiled/
+vellum-apk/build/*.apk
+vellum-apk/*.apk
+builds/
+*.idsig
+__pycache__/
+*.pyc
+.DS_Store

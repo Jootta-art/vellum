@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a10">
+<title>Vellum · Estúdio de livros</title>
+<meta name="description" content="Escreva seu livro com prévia em tipografia de editora e exporte em EPUB.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f0d14'/%3E%3Cpath d='M18 20h12a6 6 0 0 1 6 6v22a8 8 0 0 0-8-8H18z' fill='%23e3bd84'/%3E%3Cpath d='M46 20H36a6 6 0 0 0-6 6v22a8 8 0 0 1 8-8h8z' fill='none' stroke='%23e3bd84' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3v5h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11a2 2 0 0 1 2 2v16a2.5 2.5 0 0 0-2.5-2.5H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H15a2 2 0 0 0-2 2v16a2.5 2.5 0 0 1 2.5-2.5H20z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.9 5.9 1.9-5.9 1.9L12 18l-1.9-5.8L4.2 10.3l5.9-1.9L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M19 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" fill="currentColor" opacity=".7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="m4.5 17 4.8-4.6 3.4 3.2 2.6-2.4 4.2 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bold" viewBox="0 0 24 24"><path d="M7 4h6a4 4 0 0 1 0 8H7zm0 8h7a4 4 0 0 1 0 8H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-italic" viewBox="0 0 24 24"><path d="M10 4h8M6 20h8M14.5 4 9.5 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-underline" viewBox="0 0 24 24"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-strike" viewBox="0 0 24 24"><path d="M4 12h16M8 7.5C8 5.6 9.7 4 12 4s4 1.4 4 3M8 16.5c0 1.9 1.7 3.5 4 3.5s4-1.4 4-3.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-h2" viewBox="0 0 24 24"><path d="M4 5v14M12 5v14M4 12h8M16 19h5l-3.5-5c1.2-.6 2-1.5 2-2.8 0-1.6-1.2-2.7-2.9-2.7-1.3 0-2.2.7-2.6 1.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-h3" viewBox="0 0 24 24"><path d="M4 5v14M12 5v14M4 12h8M16.5 8.2c.4-1 1.3-1.7 2.5-1.7 1.6 0 2.7 1 2.7 2.5 0 1.2-.8 2.1-2.2 2.5 1.6.3 2.5 1.3 2.5 2.7 0 1.7-1.3 2.8-3.1 2.8-1.4 0-2.4-.7-2.8-1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M9 11H4.8C5.3 8 6.9 6.2 9.5 5.5M20 11h-4.2c.5-3 2.1-4.8 4.7-5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4 11h5v5a3 3 0 0 1-3 3H5m11-8h5v5a3 3 0 0 1-3 3h-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="4.7" cy="6" r="1.1" fill="currentColor"/><circle cx="4.7" cy="12" r="1.1" fill="currentColor"/><circle cx="4.7" cy="18" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-list-ol" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.5 5h1v4M4 8.7h2.2M4 13h1.4a1 1 0 0 1 0 2H4m0 0h1.5a1 1 0 0 1 0 2H4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.5 13.5a4 4 0 0 0 5.7 0l2-2a4 4 0 0 0-5.7-5.7l-1.1 1.1M13.5 10.5a4 4 0 0 0-5.7 0l-2 2a4 4 0 0 0 5.7 5.7l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-hr" viewBox="0 0 24 24"><path d="M4 12h16M8 8h8M8 16h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M5 12h8a6 6 0 0 1 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5M19 12h-8a6 6 0 0 0-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-align-left" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-align-center" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M5.5 18h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-align-right" viewBox="0 0 24 24"><path d="M4 6h16M10 12h10M7 18h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.4 8.4 0 1 0 20 14.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3.2 19.2h17.6L12 4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 10v4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="17" r=".9" fill="currentColor"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 6V4h16v2M12 4v16m-3 0h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="1.2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l11-11a2.8 2.8 0 0 0-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m13.5 6.5 4 4" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 3v6h7V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-.7 4.5M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5m0 0 6-6m-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="ambient" aria-hidden="true">
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="orb orb-c"></div>
+  <div class="grain"></div>
+</div>
+
+<div class="app">
+  <aside class="library-panel panel" id="libraryPanel" aria-label="Biblioteca de livros">
+    <div class="aside-head">
+      <div><span class="aside-kicker">Biblioteca</span><h3>Meus livros</h3></div>
+      <div class="aside-head-actions">
+        <button class="icon-btn icon-btn-sm" id="libraryNewBtn" type="button" aria-label="Novo livro"><svg class="icon"><use href="#i-plus"/></svg></button>
+        <button class="icon-btn icon-btn-sm library-close" id="closeLibraryBtn" type="button" aria-label="Fechar biblioteca"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <p class="library-count" id="libraryCount"></p>
+    <ul class="library-list" id="libraryList"></ul>
+    <button class="btn btn-ghost btn-sm library-import" id="importEpubBtn" type="button"><svg class="icon"><use href="#i-upload"/></svg><span>Importar EPUB</span></button>
+    <input type="file" id="importEpubInput" accept=".epub,application/epub+zip" hidden>
+    <p class="library-hint">Toque em um livro para continuar escrevendo. Tudo salva sozinho neste aparelho.</p>
+  </aside>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Vellum Studio">
+      <span class="brand-mark">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 8.5A3.5 3.5 0 0 1 8.5 5H14a3 3 0 0 1 3 3v18a4 4 0 0 0-4-4H5Z" fill="currentColor" opacity=".92"/><path d="M27 8.5A3.5 3.5 0 0 0 23.5 5H19a3 3 0 0 0-3 3v18a4 4 0 0 1 4-4h7Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text"><strong>Vellum</strong><small>estúdio de livros</small></span>
+    </a>
+
+    <div class="top-actions">
+      <span class="local-badge" title="Tudo roda dentro do seu aparelho">
+        <svg class="icon"><use href="#i-spark"/></svg><span>no aparelho</span>
+      </span>
+      <button class="icon-btn" id="appearanceBtn" type="button" aria-label="Aparência: escala da tela e tamanho da fonte"><svg class="icon"><use href="#i-type"/></svg></button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema">
+        <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+        <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- =============================== ESCRITOR =============================== -->
+    <section class="view view-write" id="view-write">
+      <div class="write-head">
+        <div>
+          <span class="eyebrow">Estúdio de escrita</span>
+          <h2>Seu próximo livro começa aqui.</h2>
+        </div>
+        <div class="write-actions">
+          <button class="btn btn-ghost btn-sm library-toggle" id="openLibraryBtn" type="button" aria-label="Biblioteca"><svg class="icon"><use href="#i-book"/></svg><span>Biblioteca</span></button>
+          <button class="btn btn-ghost btn-sm" id="openChaptersBtn" type="button" aria-label="Estrutura de capítulos"><svg class="icon"><use href="#i-layers"/></svg><span>Estrutura</span></button>
+          <button class="btn btn-ghost btn-sm" id="openMetaBtn" type="button" aria-label="Dados do livro"><svg class="icon"><use href="#i-settings"/></svg><span>Livro</span></button>
+          <button class="btn btn-ghost btn-sm" id="previewBookBtn" type="button" aria-label="Prévia do livro"><svg class="icon"><use href="#i-eye"/></svg><span>Prévia</span></button>
+          <button class="btn btn-primary btn-sm" id="exportBtn" type="button" aria-label="Exportar EPUB"><svg class="icon"><use href="#i-export"/></svg><span>Exportar EPUB</span></button>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <aside class="chapters-panel panel" id="chaptersPanel">
+          <div class="aside-head">
+            <div><span class="aside-kicker">Manuscrito</span><h3>Capítulos</h3></div>
+            <div class="aside-head-actions">
+              <button class="icon-btn icon-btn-sm" id="addChapterBtn" type="button" aria-label="Adicionar capítulo"><svg class="icon"><use href="#i-plus"/></svg></button>
+              <button class="icon-btn icon-btn-sm mobile-only" id="closeChaptersBtn" type="button" aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button>
+            </div>
+          </div>
+          <ol class="chapter-list" id="chapterList"></ol>
+          <div class="aside-foot">
+            <span id="bookWordTotal">0 palavras</span>
+            <button class="text-btn" id="newBookBtn" type="button">Novo livro</button>
+          </div>
+        </aside>
+
+        <div class="editor-shell panel">
+          <div class="editor-head">
+            <div class="editor-crumb"><span class="dot-live"></span><span id="crumbChapter">Capítulo 1</span></div>
+            <div class="editor-modes" role="tablist">
+              <button class="mode is-active" id="modeWrite" type="button">Escrever</button>
+              <button class="mode" id="modePreview" type="button">Prévia</button>
+            </div>
+            <div class="editor-status" id="saveStatus"><span class="status-dot"></span>Salvo</div>
+          </div>
+
+          <div class="toolbar" id="toolbar" aria-label="Formatação">
+            <div class="tool-group">
+              <button class="tool" type="button" data-cmd="undo" title="Desfazer"><svg class="icon"><use href="#i-undo"/></svg></button>
+              <button class="tool" type="button" data-cmd="redo" title="Refazer"><svg class="icon"><use href="#i-redo"/></svg></button>
+            </div>
+            <div class="tool-group">
+              <button class="tool" type="button" data-block="h2" title="Título"><svg class="icon"><use href="#i-h2"/></svg></button>
+              <button class="tool" type="button" data-block="h3" title="Subtítulo"><svg class="icon"><use href="#i-h3"/></svg></button>
+              <button class="tool" type="button" data-block="blockquote" title="Citação"><svg class="icon"><use href="#i-quote"/></svg></button>
+            </div>
+            <div class="tool-group">
+              <button class="tool" type="button" data-cmd="bold" title="Negrito"><svg class="icon"><use href="#i-bold"/></svg></button>
+              <button class="tool" type="button" data-cmd="italic" title="Itálico"><svg class="icon"><use href="#i-italic"/></svg></button>
+              <button class="tool" type="button" data-cmd="underline" title="Sublinhado"><svg class="icon"><use href="#i-underline"/></svg></button>
+              <button class="tool" type="button" data-cmd="strikeThrough" title="Tachado"><svg class="icon"><use href="#i-strike"/></svg></button>
+            </div>
+            <div class="tool-group">
+              <button class="tool" type="button" data-cmd="insertUnorderedList" title="Lista"><svg class="icon"><use href="#i-list"/></svg></button>
+              <button class="tool" type="button" data-cmd="insertOrderedList" title="Lista numerada"><svg class="icon"><use href="#i-list-ol"/></svg></button>
+              <button class="tool" type="button" data-align="center" title="Centralizar"><svg class="icon"><use href="#i-align-center"/></svg></button>
+              <button class="tool" type="button" data-align="left" title="Alinhar à esquerda"><svg class="icon"><use href="#i-align-left"/></svg></button>
+            </div>
+            <div class="tool-group">
+              <button class="tool" type="button" data-action="link" title="Link"><svg class="icon"><use href="#i-link"/></svg></button>
+              <button class="tool" type="button" data-action="image" title="Imagem"><svg class="icon"><use href="#i-image"/></svg></button>
+              <button class="tool" type="button" data-action="hr" title="Separador"><svg class="icon"><use href="#i-hr"/></svg></button>
+              <button class="tool" type="button" data-cmd="removeFormat" title="Limpar formato"><svg class="icon"><use href="#i-type"/></svg></button>
+            </div>
+            <input type="file" id="editorImageInput" accept="image/*" hidden>
+          </div>
+
+          <div class="img-pos-panel hidden" id="imgPosPanel" aria-label="Posição da imagem">
+            <div class="img-pos-head">
+              <span class="img-pos-title"><svg class="icon"><use href="#i-move"/></svg>Posição da imagem</span>
+              <span class="img-pos-actions">
+                <button class="chip" id="imgPosReset" type="button">Restaurar</button>
+                <button class="icon-btn icon-btn-sm" id="imgPosClose" type="button" aria-label="Fechar painel da imagem"><svg class="icon"><use href="#i-close"/></svg></button>
+              </span>
+            </div>
+            <div class="img-pos-grid">
+              <div class="img-pos-field img-pos-align">
+                <span>Alinhar</span>
+                <span class="img-pos-align-row" role="group" aria-label="Alinhamento da imagem">
+                  <button class="tool" type="button" data-img-align="left" title="À esquerda" aria-label="Alinhar à esquerda"><svg class="icon"><use href="#i-align-left"/></svg></button>
+                  <button class="tool" type="button" data-img-align="center" title="Centralizar" aria-label="Centralizar"><svg class="icon"><use href="#i-align-center"/></svg></button>
+                  <button class="tool" type="button" data-img-align="right" title="À direita" aria-label="Alinhar à direita"><svg class="icon"><use href="#i-align-right"/></svg></button>
+                </span>
+              </div>
+              <label class="img-pos-field">
+                <span>Largura <b>(%)</b></span>
+                <span class="img-pos-val"><input type="range" id="imgPosWRange" min="10" max="100" step="1" value="100"><input type="number" id="imgPosW" min="10" max="100" step="1" value="100"></span>
+              </label>
+              <label class="img-pos-field">
+                <span>Da esquerda <b>(%)</b></span>
+                <span class="img-pos-val"><input type="range" id="imgPosXRange" min="0" max="90" step="1" value="0"><input type="number" id="imgPosX" min="0" max="90" step="1" value="0"></span>
+              </label>
+              <label class="img-pos-field">
+                <span>Espaço acima <b>(px)</b></span>
+                <span class="img-pos-val"><input type="range" id="imgPosMtRange" min="0" max="300" step="2" value="20"><input type="number" id="imgPosMt" min="0" max="300" step="1" value="20"></span>
+              </label>
+              <label class="img-pos-field">
+                <span>Espaço abaixo <b>(px)</b></span>
+                <span class="img-pos-val"><input type="range" id="imgPosMbRange" min="0" max="300" step="2" value="20"><input type="number" id="imgPosMb" min="0" max="300" step="1" value="20"></span>
+              </label>
+              <span class="img-pos-right">Espaço à direita: <strong id="imgPosRight">0%</strong></span>
+            </div>
+          </div>
+
+          <div class="editor-stage" id="editorStage">
+            <div class="paper" id="paper">
+              <span class="paper-meta" id="paperKicker">CAPÍTULO 1</span>
+              <input class="chapter-title-input" id="chapterTitleInput" maxlength="180" placeholder="Dê um título ao capítulo" aria-label="Título do capítulo">
+              <div class="editor" id="editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-placeholder="Comece a escrever sua história…"></div>
+              <div class="paper-footer"><span id="paperWords">0 palavras</span><span>·</span><span id="paperReading">1 min de leitura</span></div>
+            </div>
+          </div>
+
+          <div class="preview-stage hidden" id="previewStage">
+            <div class="preview-toolbar">
+              <button class="icon-btn icon-btn-sm" id="prevChapterBtn" type="button" aria-label="Capítulo anterior"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+              <div class="paper-themes" id="previewThemes">
+                <button class="chip is-active" data-paper="light" type="button">Claro</button>
+                <button class="chip" data-paper="sepia" type="button">Sépia</button>
+                <button class="chip" data-paper="dark" type="button">Escuro</button>
+              </div>
+              <button class="icon-btn icon-btn-sm" id="nextChapterBtn" type="button" aria-label="Próximo capítulo"><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+            </div>
+            <div class="reader-scroll">
+              <article class="reader-paper" id="writerPreview" data-paper="light"></article>
+            </div>
+          </div>
+
+          <div class="editor-foot">
+            <div><strong id="footWords">0 palavras</strong><span id="footChars">0 caracteres</span></div>
+            <div class="foot-right"><span id="footReading">1 min</span><span class="auto-save"><span class="status-dot"></span>salvamento automático</span></div>
+          </div>
+        </div>
+
+        <aside class="meta-panel panel" id="metaPanel">
+          <div class="aside-head">
+            <div><span class="aside-kicker">Publicação</span><h3>O livro</h3></div>
+            <button class="icon-btn icon-btn-sm mobile-only" id="closeMetaBtn" type="button" aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button>
+          </div>
+
+          <label class="cover-drop" id="coverDrop">
+            <input type="file" id="coverInput" accept="image/*" hidden>
+            <div class="cover-preview" id="coverPreview"><svg class="icon"><use href="#i-image"/></svg><span>Adicionar capa</span></div>
+            <span class="cover-edit"><svg class="icon"><use href="#i-edit"/></svg></span>
+          </label>
+
+          <div class="fields">
+            <div class="field">
+              <label for="metaTitle">Título</label>
+              <input id="metaTitle" type="text" placeholder="Título do livro" maxlength="200">
+            </div>
+            <div class="field">
+              <label for="metaAuthor">Autor(a)</label>
+              <input id="metaAuthor" type="text" placeholder="Seu nome" maxlength="160">
+            </div>
+            <div class="field">
+              <label for="metaLanguage">Idioma</label>
+              <div class="select-wrap">
+                <select id="metaLanguage">
+                  <option value="pt-BR">Português (Brasil)</option>
+                  <option value="pt">Português</option>
+                  <option value="en">English</option>
+                  <option value="es">Español</option>
+                  <option value="fr">Français</option>
+                  <option value="de">Deutsch</option>
+                  <option value="it">Italiano</option>
+                </select>
+                <svg class="icon"><use href="#i-chevron-down"/></svg>
+              </div>
+            </div>
+            <div class="field">
+              <label for="metaDescription">Sinopse</label>
+              <textarea id="metaDescription" rows="4" maxlength="2000" placeholder="Uma frase que vende o livro…"></textarea>
+            </div>
+          </div>
+
+          <section class="appearance" id="appearancePanel" aria-label="Aparência">
+            <span class="appearance-kicker">Aparência</span>
+            <h4>Tela e fonte</h4>
+            <label class="appearance-row">
+              <span>Escala da interface <b>(DPI)</b></span>
+              <span class="appearance-val"><input type="range" id="appearanceDpiRange" min="80" max="150" step="5" value="100"><input type="number" id="appearanceDpiNum" min="80" max="150" step="5" value="100"><em>%</em></span>
+            </label>
+            <label class="appearance-row">
+              <span>Fonte do app <b>(editor)</b></span>
+              <span class="appearance-val"><input type="range" id="appearanceFontRange" min="85" max="140" step="5" value="100"><input type="number" id="appearanceFontNum" min="85" max="140" step="5" value="100"><em>%</em></span>
+            </label>
+            <label class="appearance-row">
+              <span>Fonte da leitura <b>(prévia)</b></span>
+              <span class="appearance-val"><input type="range" id="appearanceReaderRange" min="82" max="135" step="1" value="100"><input type="number" id="appearanceReaderNum" min="82" max="135" step="1" value="100"><em>%</em></span>
+            </label>
+            <p class="appearance-hint">A escala aproxima/afasta tudo como o DPI do aparelho; a fonte do app muda o texto do editor. Salvo neste aparelho.</p>
+            <button class="chip appearance-reset" id="appearanceReset" type="button">Restaurar padrões</button>
+          </section>
+
+          <div class="meta-actions">
+            <button class="btn btn-ghost btn-sm btn-block" id="backupBtn" type="button"><svg class="icon"><use href="#i-download"/></svg>Backup do projeto</button>
+            <button class="btn btn-ghost btn-sm btn-block" id="importBtn" type="button"><svg class="icon"><use href="#i-upload"/></svg>Importar backup</button>
+            <input type="file" id="importInput" accept="application/json,.json" hidden>
+          </div>
+          <p class="fineprint"><svg class="icon"><use href="#i-check"/></svg>Salvo neste navegador. Exporte um backup de vez em quando.</p>
+        </aside>
+      </div>
+      <div class="drawer-scrim" id="drawerScrim"></div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <span>Vellum Studio</span><span class="foot-dot">◆</span><span>feito para durar</span>
+    <span class="foot-right">EPUB 3</span>
+  </footer>
+
+</div>
+
+<!-- ============================== LEITOR ============================== -->
+<div class="modal reader-modal hidden" id="readerModal" role="dialog" aria-modal="true" aria-label="Pré-visualização do livro">
+  <div class="modal-backdrop" data-close-reader></div>
+  <div class="reader-shell">
+    <header class="reader-head">
+      <div class="reader-id">
+        <button class="icon-btn reader-back" id="readerClose" type="button" aria-label="Fechar prévia"><svg class="icon"><use href="#i-arrow-left"/></svg></button>
+        <div class="reader-title-wrap"><strong id="readerTitle">Livro</strong><small id="readerAuthor"></small></div>
+      </div>
+      <div class="reader-tools">
+        <button class="chip-btn" id="readerTocBtn" type="button"><svg class="icon"><use href="#i-layers"/></svg><span>Índice</span></button>
+        <button class="icon-btn icon-btn-sm reader-cycle" id="readerThemeCycle" type="button" aria-label="Alternar tema de leitura"><svg class="icon"><use href="#i-sun"/></svg></button>
+        <div class="reader-aa">
+          <button class="icon-btn icon-btn-sm" id="fontDown" type="button" aria-label="Diminuir letra">A−</button>
+          <button class="icon-btn icon-btn-sm" id="fontUp" type="button" aria-label="Aumentar letra">A+</button>
+        </div>
+        <div class="paper-themes reader-themes" id="readerThemes">
+          <button class="chip is-active" data-paper="light" type="button" aria-label="Tema claro">Claro</button>
+          <button class="chip" data-paper="sepia" type="button">Sépia</button>
+          <button class="chip" data-paper="dark" type="button">Escuro</button>
+        </div>
+        <button class="icon-btn" id="readerClose2" type="button" aria-label="Fechar"><svg class="icon"><use href="#i-close"/></svg></button>
+      </div>
+    </header>
+    <div class="reader-body">
+      <aside class="reader-toc" id="readerToc">
+        <span class="aside-kicker">Sumário</span>
+        <ol id="readerTocList"></ol>
+      </aside>
+      <div class="reader-scroll" id="readerScroll">
+        <article class="reader-paper" id="readerContent" data-paper="light"></article>
+      </div>
+    </div>
+    <footer class="reader-foot">
+      <button class="btn btn-ghost btn-sm" id="readerPrev" type="button"><svg class="icon"><use href="#i-chevron-left"/></svg>Anterior</button>
+      <div class="reader-progress"><span id="readerChapterLabel">1 / 1</span><span class="reader-mini-track"><i id="readerMiniBar"></i></span></div>
+      <div class="reader-foot-right">
+        <button class="btn btn-ghost btn-sm" id="readerNext" type="button">Próximo<svg class="icon"><use href="#i-chevron-right"/></svg></button>
+        <button class="btn btn-primary btn-sm" id="readerSave" type="button"><svg class="icon"><use href="#i-download"/></svg><span>Gerar EPUB</span></button>
+      </div>
+    </footer>
+    <div class="reader-toc-scrim" id="readerTocScrim"></div>
+  </div>
+</div>
+
+<!-- ========================== SUCESSO EXPORTAÇÃO ========================== -->
+<div class="modal hidden" id="exportModal" role="dialog" aria-modal="true" aria-label="EPUB exportado">
+  <div class="modal-backdrop" data-close-export></div>
+  <div class="export-card">
+    <div class="export-glow"></div>
+    <span class="export-mark"><svg class="icon"><use href="#i-check"/></svg></span>
+    <span class="eyebrow">Pronto para ler</span>
+    <h3>Seu EPUB está <em>vivo.</em></h3>
+    <p id="exportSummary">Livro gerado com sucesso.</p>
+    <div class="export-stats" id="exportStats"></div>
+    <div class="export-actions">
+      <a class="btn btn-primary" id="exportDownload" href="#" download><svg class="icon"><use href="#i-download"/></svg>Baixar EPUB</a>
+      <button class="btn btn-ghost" id="exportContinue" type="button">Continuar escrevendo</button>
+    </div>
+    <p class="fineprint">O arquivo fica disponível nesta sessão do Vellum.</p>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script src="bookcss.js"></script>
+<script src="epub.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

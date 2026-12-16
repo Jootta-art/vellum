@@ -1,0 +1,9 @@
+# Dependências do servidor web do Vellum (opcional — o app de escrita e a
+# exportação de EPUB funcionam 100% no cliente; o servidor só serve os
+# arquivos estáticos e rotas legadas de exportação/download).
+fastapi
+uvicorn
+ebooklib
+beautifulsoup4
+lxml
+Pillow
