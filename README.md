@@ -4,8 +4,9 @@ Estúdio de escrita offline com exportação de EPUB, mais o projeto Android
 (WebView) que embute o app para uso sem internet e sem servidor.
 **Android 11+** (`minSdkVersion 30`).
 
-- **Versão atual:** app Android 1.7 (versionCode 8), pacote `studio.vellum.app`
-- **APK pronto:** na [Release v1.7](https://github.com/Jootta-art/vellum/releases/tag/v1.7) (assinado; atualiza por cima de versões anteriores sem perder os livros)
+- **Versão atual:** app Android 1.0 (versionCode 1), pacote `studio.vellum.app`
+- **APK pronto:** na [Release v1.0](https://github.com/Jootta-art/vellum/releases/tag/v1.0) (assinado)
+- **Tutorial completo:** [docs/TUTORIAL.md](docs/TUTORIAL.md) — cada função do app, passo a passo
 
 ## Screenshots
 

@@ -1,7 +1,7 @@
 # Vellum — pacote para continuar o desenvolvimento
 
 Estúdio de livros offline (escrever, prévia/leitura e exportar EPUB) em
-WebView Android. Versão atual do APK: **1.7** (`versionCode 8`, **Android 11+**,
+WebView Android. Versão atual do APK: **1.0** (`versionCode 1`, **Android 11+**,
 `minSdkVersion 30`, `targetSdkVersion 34`), pacote `studio.vellum.app`.
 
 ## Mapa do projeto
@@ -56,7 +56,7 @@ x86 e não executam — no aparelho original usava-se o wrapper ARM
 via Java em qualquer arquitetura.
 
 > **Chave de assinatura:** `vellum-apk/build/vellum.keystore` (alias `vellum`,
-> senha na variável `VELLUM_KS_PASS`) é a MESMA dos APKs 1.4→1.7 — com ela, o próximo build
+> senha na variável `VELLUM_KS_PASS`) é a MESMA dos APKs anteriores — com ela, os próximos builds
 > instala por cima sem perder os dados dos usuários. Guarde este arquivo:
 > perdê-lo = nunca mais atualizar quem já instalou.
 
@@ -69,7 +69,7 @@ cd bookstudio
 python3 -c "import json;from core.epubgen import BOOK_CSS;open('web/bookcss.js','w').write('window.BOOK_CSS='+json.dumps(BOOK_CSS,ensure_ascii=False)+';')"
 ```
 
-## O que já foi feito (1.4 → 1.7)
+## O que já foi feito (do beta ao lançamento 1.0)
 
 - **Android 11+:** `minSdkVersion 26 → 30`; removida
   `WRITE_EXTERNAL_STORAGE` (inútil no 11+); `setUseWideViewPort(true)` no
