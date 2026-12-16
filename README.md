@@ -1,10 +1,25 @@
-# Vellum Studio — pacote de continuidade
+# Vellum Studio
 
 Estúdio de escrita offline com exportação de EPUB, mais o projeto Android
 (WebView) que embute o app para uso sem internet e sem servidor.
+**Android 11+** (`minSdkVersion 30`).
 
-- **Versão atual:** app Android 1.4 (versionCode 5), pacote `studio.vellum.app`
-- **APK pronto:** `Vellum-1.4.apk` (assinado; atualiza por cima de versões anteriores)
+- **Versão atual:** app Android 1.7 (versionCode 8), pacote `studio.vellum.app`
+- **APK pronto:** na [Release v1.7](https://github.com/Jootta-art/vellum/releases/tag/v1.7) (assinado; atualiza por cima de versões anteriores sem perder os livros)
+
+## Screenshots
+
+| Editor no desktop | Leitura |
+|---|---|
+| ![Editor no desktop](docs/screenshots/desktop-editor.png) | ![Leitor com imagem posicionada](docs/screenshots/reader.png) |
+
+| Posição exata da imagem | Aparência: DPI e fontes |
+|---|---|
+| ![Painel de posição da imagem](docs/screenshots/image-panel.png) | ![Painel Aparência com escala DPI e fontes](docs/screenshots/appearance.png) |
+
+| Editor no celular |
+|---|
+| ![Editor no celular](docs/screenshots/mobile-editor.png) |
 
 ## Estrutura
 
