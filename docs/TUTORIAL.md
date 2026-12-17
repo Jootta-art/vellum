@@ -182,7 +182,7 @@ Botão **T** no topo (ou a seção *Aparência* no painel do livro):
 | **Som de máquina de escrever** | Liga/desliga | Som sintetizado das teclas ao digitar no editor/título (tecla, espaço, apagar e Enter com sininho) — funciona também no **teclado virtual do celular**, detectado pela digitação (colar texto não toca) |
 | **Tipo de máquina** | 4 opções | **Clássica (1920)**, **Silenciosa**, **Elétrica (anos 70)** e **Portátil leve** |
 | **Volume do som** | 0–100% | Altura do som das teclas |
-| **Textura do papel + opacidade** | 5 opções, 0–100% | Fibra, linho, kraft ou envelhecido **só no editor** — prévia e EPUB ficam limpos |
+| **Textura do papel + opacidade** | 5 opções, 0–100% | Fibra, linho, kraft ou pergaminho **só no editor** — prévia e EPUB ficam limpos |
 | **Restaurar padrões** | — | Volta tudo para 100% / desligado / claro |
 
 Cada ajuste tem slider + número e fica **salvo neste aparelho**.

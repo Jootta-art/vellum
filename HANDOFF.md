@@ -96,7 +96,7 @@ python3 -c "import json;from core.epubgen import BOOK_CSS;open('web/bookcss.js',
     teclado físico via `keydown` e **teclado virtual via
     `beforeinput`/`input`** classificados por `inputType`, com
     deduplicação de 55 ms entre as duas vias.
-  - **Texturas de papel do editor** (Fibra/Linho/Kraft/Envelhecido via
+  - **Texturas de papel do editor** (Fibra/Linho/Kraft/Pergaminho via
     gradientes CSS no `#paper::after`) com opacidade — prévia/leitor/EPUB
     intocados.
   - **Fundo do editor** claro/sépia/**preto total** (botão rápido na

@@ -1069,7 +1069,7 @@
      interface como a densidade do aparelho. Fonte = --app-font-scale
      sobre o texto do editor/títulos. Leitura reaproveita applyScale. */
   const APPEARANCE_LIMITS = { dpi: [80, 150], font: [85, 140], soundVol: [0, 100], textureOpacity: [0, 100] };
-  const TEXTURE_CHOICES = ["none", "fibra", "linho", "kraft", "antigo"];
+  const TEXTURE_CHOICES = ["none", "fibra", "linho", "kraft", "pergaminho"];
   const EDITOR_BG_CHOICES = ["claro", "sepia", "preto"];
   const EDITOR_BG_LABELS = { claro: "Claro", sepia: "Sépia", preto: "Preto" };
   const EDITOR_BG_DOTS = { claro: "#fffdf8", sepia: "#f4e8d2", preto: "#000000" };

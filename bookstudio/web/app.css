@@ -758,11 +758,17 @@ main { position: relative; }
   background-size: 9px 7px, 13px 11px, 100% 100%;
   background-position: 0 0, 5px 6px, 0 0;
 }
-#paper[data-texture="antigo"]::after {
+#paper[data-texture="pergaminho"]::after {
   background-image:
-    radial-gradient(ellipse 60% 38% at 12% 6%, rgba(146, 104, 46, .22), transparent 60%),
-    radial-gradient(ellipse 52% 34% at 90% 94%, rgba(146, 104, 46, .20), transparent 60%),
-    radial-gradient(ellipse 125% 95% at 50% 50%, transparent 55%, rgba(122, 86, 38, .24) 100%);
+    radial-gradient(ellipse 45% 30% at 22% 16%, rgba(176, 124, 58, .20), transparent 65%),
+    radial-gradient(ellipse 42% 30% at 82% 80%, rgba(176, 124, 58, .18), transparent 65%),
+    radial-gradient(rgba(140, 96, 44, .20) 1px, transparent 1.6px),
+    radial-gradient(rgba(255, 240, 205, .22) 1px, transparent 1.6px),
+    repeating-linear-gradient(0deg, rgba(150, 104, 52, .08) 0 1px, transparent 1px 4px),
+    linear-gradient(rgba(198, 158, 94, .14), rgba(198, 158, 94, .14)),
+    radial-gradient(ellipse 130% 100% at 50% 50%, transparent 56%, rgba(150, 104, 50, .28) 100%);
+  background-size: auto, auto, 7px 9px, 11px 8px, auto, auto, auto;
+  background-position: 0 0, 0 0, 0 0, 4px 5px, 0 0, 0 0, 0 0;
 }
 
 /* ---------------- Desempenho: aparelhos fracos (.perf-low) ----------------
