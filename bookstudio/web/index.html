@@ -27,6 +27,7 @@
   <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="m4.5 17 4.8-4.6 3.4 3.2 2.6-2.4 4.2 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.8" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.4 11.4a6.6 6.6 0 0 0 13.2 0M12 18.2V21M8.8 21h6.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
   <symbol id="i-bold" viewBox="0 0 24 24"><path d="M7 4h6a4 4 0 0 1 0 8H7zm0 8h7a4 4 0 0 1 0 8H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-italic" viewBox="0 0 24 24"><path d="M10 4h8M6 20h8M14.5 4 9.5 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   <symbol id="i-underline" viewBox="0 0 24 24"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
@@ -172,8 +173,12 @@
             <div class="tool-group">
               <button class="tool" type="button" data-action="link" title="Link"><svg class="icon"><use href="#i-link"/></svg></button>
               <button class="tool" type="button" data-action="image" title="Imagem"><svg class="icon"><use href="#i-image"/></svg></button>
+              <button class="tool" type="button" id="micBtn" data-action="mic" title="Ditar por voz" aria-label="Ditar por voz" aria-pressed="false"><svg class="icon"><use href="#i-mic"/></svg></button>
               <button class="tool" type="button" data-action="hr" title="Separador"><svg class="icon"><use href="#i-hr"/></svg></button>
               <button class="tool" type="button" data-cmd="removeFormat" title="Limpar formato"><svg class="icon"><use href="#i-type"/></svg></button>
+            </div>
+            <div class="tool-group">
+              <button class="tool tool-wide" id="editorBgToggle" type="button" title="Fundo do editor: claro, sépia ou preto total"><span class="bg-dot" id="editorBgDot"></span><span id="editorBgLabel">Fundo: Claro</span></button>
             </div>
             <input type="file" id="editorImageInput" accept="image/*" hidden>
           </div>
@@ -302,7 +307,46 @@
               <span>Fonte da leitura <b>(prévia)</b></span>
               <span class="appearance-val"><input type="range" id="appearanceReaderRange" min="82" max="135" step="1" value="100"><input type="number" id="appearanceReaderNum" min="82" max="135" step="1" value="100"><em>%</em></span>
             </label>
-            <p class="appearance-hint">A escala aproxima/afasta tudo como o DPI do aparelho; a fonte do app muda o texto do editor. Salvo neste aparelho.</p>
+            <div class="appearance-row">
+              <span>Som de máquina de escrever</span>
+              <label class="appearance-check"><input type="checkbox" id="appearanceSound"><span>Ouvir as teclas ao digitar no editor</span></label>
+            </div>
+            <label class="appearance-row">
+              <span>Tipo de máquina <b>(som)</b></span>
+              <select class="appearance-select" id="appearanceSoundKind">
+                <option value="classica">Clássica (1920)</option>
+                <option value="silenciosa">Silenciosa</option>
+                <option value="eletrica">Elétrica (anos 70)</option>
+                <option value="portatil">Portátil leve</option>
+              </select>
+            </label>
+            <label class="appearance-row" id="appearanceSoundVolRow">
+              <span>Volume do som <b>(teclas)</b></span>
+              <span class="appearance-val"><input type="range" id="appearanceSoundVolRange" min="0" max="100" step="5" value="70"><input type="number" id="appearanceSoundVolNum" min="0" max="100" step="5" value="70"><em>%</em></span>
+            </label>
+            <label class="appearance-row">
+              <span>Fundo do editor <b>(só na escrita)</b></span>
+              <select class="appearance-select" id="appearanceEditorBg">
+                <option value="claro">Claro</option>
+                <option value="sepia">Sépia</option>
+                <option value="preto">Preto total — letras brancas</option>
+              </select>
+            </label>
+            <label class="appearance-row">
+              <span>Textura do papel <b>(só no editor)</b></span>
+              <select class="appearance-select" id="appearanceTexture">
+                <option value="none">Nenhuma (liso)</option>
+                <option value="fibra">Fibra de papel</option>
+                <option value="linho">Linho</option>
+                <option value="kraft">Kraft mesclado</option>
+                <option value="antigo">Envelhecido</option>
+              </select>
+            </label>
+            <label class="appearance-row" id="appearanceTextureOpacityRow">
+              <span>Opacidade da textura <b>(editor)</b></span>
+              <span class="appearance-val"><input type="range" id="appearanceTextureOpacityRange" min="0" max="100" step="5" value="60"><input type="number" id="appearanceTextureOpacityNum" min="0" max="100" step="5" value="60"><em>%</em></span>
+            </label>
+            <p class="appearance-hint">A escala aproxima/afasta tudo como o DPI do aparelho; a fonte do app muda o texto do editor. Textura e som valem só na escrita — o EPUB sai limpo. Salvo neste aparelho.</p>
             <button class="chip appearance-reset" id="appearanceReset" type="button">Restaurar padrões</button>
           </section>
 

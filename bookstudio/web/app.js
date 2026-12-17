@@ -61,15 +61,28 @@
   /* Theme                                                                   */
   /* ---------------------------------------------------------------------- */
   const themeMeta = $('meta[name="theme-color"]');
+  const THEME_ORDER = ["light", "dark", "oled"];
+  const THEME_LABELS = { light: "Tema claro", dark: "Tema noturno", oled: "Tema noturno OLED" };
   function applyTheme(theme) {
+    if (!THEME_ORDER.includes(theme)) theme = "dark";
     document.documentElement.dataset.theme = theme;
     safeStore.set(KEYS.theme, theme);
-    if (themeMeta) themeMeta.content = theme === "light" ? "#f1ece2" : "#0b0a10";
+    if (themeMeta) themeMeta.content = theme === "light" ? "#f1ece2" : theme === "oled" ? "#000000" : "#0b0a10";
+    const btn = $("#themeBtn");
+    if (btn) {
+      const label = `${THEME_LABELS[theme]} — toque para alternar`;
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
+      btn.classList.toggle("is-oled", theme === "oled");
+      const use = btn.querySelector("use");
+      if (use) use.setAttribute("href", theme === "light" ? "#i-sun" : "#i-moon");
+    }
   }
   const savedTheme = safeStore.get(KEYS.theme);
   applyTheme(savedTheme || "dark");
   $("#themeBtn").addEventListener("click", () => {
-    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    const cur = document.documentElement.dataset.theme;
+    applyTheme(THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length]);
   });
 
   /* ---------------------------------------------------------------------- */
@@ -341,6 +354,7 @@
   }
 
   function renderEditor() {
+    stopDictationUI(true);
     const ch = activeChapter();
     const idx = writer.state.chapters.indexOf(ch);
     $("#chapterTitleInput").value = ch.title || "";
@@ -794,6 +808,178 @@
   });
   $("#imgPosClose").addEventListener("click", clearImgSelection);
 
+  /* ---------------- ditado por voz (offline, via ponte Android) ----------------
+     O Java usa o SpeechRecognizer do sistema (no aparelho quando há
+     suporte; senão o serviço padrão com preferência offline) e devolve
+     resultados parciais/finais para cá. O texto entra ao vivo no cursor. */
+  const micBtn = $("#micBtn");
+  const dictation = { active: false, range: null, prefix: " ", errors: 0, timer: null, support: "online" };
+
+  function dictSetupAnchor() {
+    const editor = $("#editor");
+    const sel = window.getSelection();
+    let range = null;
+    if (sel && sel.rangeCount && editor.contains(sel.anchorNode)) {
+      range = sel.getRangeAt(0).cloneRange();
+    } else {
+      range = document.createRange();
+      range.selectNodeContents(editor);
+      range.collapse(false);
+    }
+    if (!range.collapsed) range.collapse(true);
+    const pre = document.createRange();
+    pre.selectNodeContents(editor);
+    try {
+      pre.setEnd(range.startContainer, range.startOffset);
+    } catch {}
+    const before = pre.toString();
+    dictation.prefix = !before || /\s$/.test(before) ? "" : " ";
+    dictation.range = range;
+  }
+
+  function dictRender(text, isFinal) {
+    const editor = $("#editor");
+    if (!dictation.range || !editor.contains(dictation.range.startContainer)) return false;
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    const sel = window.getSelection();
+    editor.focus();
+    const range = dictation.range.cloneRange();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    range.deleteContents();
+    if (!clean) {
+      dictation.range = range.cloneRange();
+      return true;
+    }
+    const node = document.createTextNode(dictation.prefix + clean);
+    range.insertNode(node);
+    const after = document.createRange();
+    after.setStartAfter(node);
+    after.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(after);
+    if (isFinal) {
+      dictation.range = after.cloneRange();
+      dictation.prefix = " ";
+    } else {
+      const seg = document.createRange();
+      seg.setStartBefore(node);
+      seg.setEndAfter(node);
+      dictation.range = seg;
+    }
+    return true;
+  }
+
+  function dictBridgeStart() {
+    if (!window.VellumVoice) return;
+    const lang = (writer.state && writer.state.meta && writer.state.meta.language) || "pt-BR";
+    try {
+      window.VellumVoice.startDictation(lang);
+    } catch {}
+  }
+
+  function dictScheduleRestart(delay) {
+    clearTimeout(dictation.timer);
+    dictation.timer = setTimeout(() => {
+      if (dictation.active) dictBridgeStart();
+    }, delay);
+  }
+
+  function stopDictationUI(silent) {
+    const was = dictation.active;
+    dictation.active = false;
+    clearTimeout(dictation.timer);
+    if (micBtn) {
+      micBtn.classList.remove("is-recording");
+      micBtn.setAttribute("aria-pressed", "false");
+    }
+    if (window.VellumVoice) {
+      try {
+        window.VellumVoice.stopDictation();
+      } catch {}
+    }
+    if (was && !silent) {
+      saveCurrentEditor();
+      touchWriter();
+    }
+  }
+
+  window.VellumDictation = {
+    onReady() {
+      if (micBtn) micBtn.classList.add("is-recording");
+    },
+    onPermissionPending() {
+      toast("Autorize o microfone para ditar por voz.");
+    },
+    onPartial(text) {
+      if (!dictation.active) return;
+      dictation.errors = 0;
+      dictRender(text, false);
+    },
+    onFinal(text) {
+      if (!dictation.active) return;
+      dictation.errors = 0;
+      const clean = String(text || "").trim();
+      if (clean && dictRender(clean, true)) {
+        saveCurrentEditor();
+        updateCounts();
+        touchWriter();
+      }
+      dictScheduleRestart(300);
+    },
+    onError(code) {
+      if (!dictation.active) return;
+      const restartable = [6, 7, 8, 10, 11, 14].includes(Number(code));
+      dictation.errors += 1;
+      if (restartable && dictation.errors <= 5) {
+        dictScheduleRestart(400);
+        return;
+      }
+      stopDictationUI(true);
+      const msgs = {
+        9: "Permissão de microfone negada. Autorize nas configurações do app.",
+        12: "Este aparelho não tem reconhecimento de voz para o idioma do livro.",
+        13: "Voz offline não disponível para este idioma neste aparelho. Baixe o pacote de voz em Configurações do Android › Entrada de voz, ou use com internet.",
+        5: "O reconhecedor de voz falhou neste aparelho.",
+      };
+      toast(msgs[Number(code)] || "Não reconheci a fala. Tente de novo mais perto do microfone.", "error");
+    },
+  };
+
+  if (micBtn) {
+    micBtn.addEventListener("click", () => {
+      if (!window.VellumVoice) {
+        toast("Ditado por voz disponível no app Android.", "error");
+        return;
+      }
+      if (dictation.active) {
+        stopDictationUI();
+        toast("Ditado encerrado.");
+        return;
+      }
+      let info = "";
+      try {
+        info = String(window.VellumVoice.supportInfo() || "");
+      } catch {}
+      dictation.support = info.split(":")[0] || "online";
+      if (dictation.support === "none") {
+        toast("Este aparelho não tem reconhecedor de voz instalado.", "error");
+        return;
+      }
+      dictation.active = true;
+      dictation.errors = 0;
+      dictSetupAnchor();
+      micBtn.classList.add("is-recording");
+      micBtn.setAttribute("aria-pressed", "true");
+      dictBridgeStart();
+      toast(
+        dictation.support === "ondevice"
+          ? "Ouvindo — reconhecimento no aparelho (offline)…"
+          : "Ouvindo… (neste aparelho pode usar internet)"
+      );
+    });
+  }
+
   /* metadata panel */
   const metaFields = {
     title: $("#metaTitle"),
@@ -882,7 +1068,18 @@
      DPI = zoom da página (WebView/Chrome): aproxima/afasta toda a
      interface como a densidade do aparelho. Fonte = --app-font-scale
      sobre o texto do editor/títulos. Leitura reaproveita applyScale. */
-  const APPEARANCE_LIMITS = { dpi: [80, 150], font: [85, 140] };
+  const APPEARANCE_LIMITS = { dpi: [80, 150], font: [85, 140], soundVol: [0, 100], textureOpacity: [0, 100] };
+  const TEXTURE_CHOICES = ["none", "fibra", "linho", "kraft", "antigo"];
+  const EDITOR_BG_CHOICES = ["claro", "sepia", "preto"];
+  const EDITOR_BG_LABELS = { claro: "Claro", sepia: "Sépia", preto: "Preto" };
+  const EDITOR_BG_DOTS = { claro: "#fffdf8", sepia: "#f4e8d2", preto: "#000000" };
+  const SOUND_KINDS = ["classica", "silenciosa", "eletrica", "portatil"];
+  const TW_PROFILES = {
+    classica: { freqMul: 1, gainMul: 1, durMul: 1, thumpMul: 1 },
+    silenciosa: { freqMul: 0.72, gainMul: 0.42, durMul: 0.8, thumpMul: 0.8 },
+    eletrica: { freqMul: 1.35, gainMul: 1.05, durMul: 0.7, thumpMul: 1.25, buzz: true },
+    portatil: { freqMul: 1.5, gainMul: 0.62, durMul: 0.6, thumpMul: 1.45 },
+  };
   const appearanceState = (() => {
     const raw = safeStore.get(KEYS.appearance) || {};
     const clampPct = (v, [lo, hi], dflt) => {
@@ -892,13 +1089,174 @@
     return {
       dpi: clampPct(raw.dpi, APPEARANCE_LIMITS.dpi, 100),
       font: clampPct(raw.font, APPEARANCE_LIMITS.font, 100),
+      sound: raw.sound === true,
+      soundVol: clampPct(raw.soundVol, APPEARANCE_LIMITS.soundVol, 70),
+      soundKind: SOUND_KINDS.includes(raw.soundKind) ? raw.soundKind : "classica",
+      texture: TEXTURE_CHOICES.includes(raw.texture) ? raw.texture : "none",
+      textureOpacity: clampPct(raw.textureOpacity, APPEARANCE_LIMITS.textureOpacity, 60),
+      editorBg: EDITOR_BG_CHOICES.includes(raw.editorBg) ? raw.editorBg : "claro",
     };
   })();
+
+  /* ---- som de máquina de escrever (sintetizado, sem arquivos) ---- */
+  let twCtx = null;
+  let twGain = null;
+  let twNoise = null;
+  let twLastPlayedAt = 0;
+  function twPlayOnce(kind) {
+    const now = performance.now();
+    if (now - twLastPlayedAt < 55) return;
+    twLastPlayedAt = now;
+    playTypewriter(kind);
+  }
+  function twEnsure() {
+    if (!twCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      twCtx = new AC();
+      twGain = twCtx.createGain();
+      twGain.gain.value = (appearanceState.soundVol / 100) * 0.9;
+      twGain.connect(twCtx.destination);
+      const len = Math.floor(twCtx.sampleRate * 0.5);
+      twNoise = twCtx.createBuffer(1, len, twCtx.sampleRate);
+      const d = twNoise.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (twCtx.state === "suspended") twCtx.resume();
+    return twCtx;
+  }
+  function twBurst(freq, dur, gain, when, type = "bandpass", q = 1.1) {
+    const t = twCtx.currentTime + when;
+    const src = twCtx.createBufferSource();
+    src.buffer = twNoise;
+    src.loop = true;
+    const f = twCtx.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    const g = twCtx.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f).connect(g).connect(twGain);
+    src.start(t, Math.random() * 0.3);
+    src.stop(t + dur + 0.05);
+  }
+  function twThump(freq, dur, gain, when) {
+    const t = twCtx.currentTime + when;
+    const o = twCtx.createOscillator();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(freq, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(60, freq * 0.55), t + dur);
+    const g = twCtx.createGain();
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(twGain);
+    o.start(t);
+    o.stop(t + dur + 0.05);
+  }
+  function playTypewriter(kind) {
+    if (!appearanceState.sound) return;
+    try {
+      if (!twEnsure()) return;
+      const r = Math.random();
+      const p = TW_PROFILES[appearanceState.soundKind] || TW_PROFILES.classica;
+      const F = (v) => v * p.freqMul;
+      const G = (v) => v * p.gainMul;
+      const D = (v) => v * p.durMul;
+      if (kind === "enter") {
+        const t = twCtx.currentTime;
+        const bell = twCtx.createOscillator();
+        bell.type = "sine";
+        bell.frequency.value = 1568;
+        const bg = twCtx.createGain();
+        bg.gain.setValueAtTime(0.10 * p.gainMul, t);
+        bg.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+        bell.connect(bg).connect(twGain);
+        bell.start(t);
+        bell.stop(t + 0.42);
+        twBurst(F(900 + r * 300), D(0.06), G(0.5), 0);
+        twBurst(F(2200), D(0.20), G(0.16), 0.09, "bandpass", 4);
+        twThump(210 * p.thumpMul, D(0.06), G(0.22), 0);
+      } else if (kind === "backspace") {
+        twBurst(F(850 + r * 250), D(0.06), G(0.55), 0);
+        twThump(135 * p.thumpMul, D(0.05), G(0.20), 0);
+      } else if (kind === "space") {
+        twBurst(F(420 + r * 90), D(0.09), G(0.5), 0, "bandpass", 0.9);
+        twThump(105 * p.thumpMul, D(0.07), G(0.30), 0);
+      } else {
+        twBurst(F(1500 + r * 1000), D(0.055), G(0.8), 0);
+        twThump((180 + r * 50) * p.thumpMul, D(0.045), G(0.17), 0);
+        if (p.buzz) {
+          const t = twCtx.currentTime;
+          const o = twCtx.createOscillator();
+          o.type = "sawtooth";
+          o.frequency.value = 85 + r * 25;
+          const og = twCtx.createGain();
+          og.gain.setValueAtTime(0.05 * p.gainMul, t);
+          og.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+          o.connect(og).connect(twGain);
+          o.start(t);
+          o.stop(t + 0.05);
+        }
+      }
+    } catch {}
+  }
+  function typewriterKeyHandler(event) {
+    if (!appearanceState.sound || event.ctrlKey || event.metaKey || event.altKey) return;
+    const k = event.key;
+    if (k === "Enter") twPlayOnce("enter");
+    else if (k === "Backspace") twPlayOnce("backspace");
+    else if (k === " ") twPlayOnce("space");
+    else if (k && k.length === 1) twPlayOnce("key");
+  }
+
+  /* Teclado virtual (celular): o Android não entrega keydown — entrega
+     beforeinput/input com inputType. Classificamos e tocamos o som;
+     a deduplicação de twPlayOnce evita som dobrado com teclado físico
+     (que dispara keydown + beforeinput/input pela mesma tecla). */
+  function typewriterInputHandler(event) {
+    if (!appearanceState.sound) return;
+    const inputType = event.inputType || "";
+    const data = typeof event.data === "string" ? event.data : "";
+    let kind = null;
+    if (inputType === "insertParagraph" || inputType === "insertLineBreak") kind = "enter";
+    else if (inputType === "deleteContentBackward" || inputType === "deleteContentForward") kind = "backspace";
+    else if (inputType === "insertFromPaste" || inputType === "insertFromDrop") kind = null;
+    else if (inputType.startsWith("delete")) kind = "backspace";
+    else if (
+      inputType === "insertText" ||
+      inputType === "insertCompositionText" ||
+      inputType === "insertFromComposition" ||
+      inputType.startsWith("insert")
+    ) {
+      kind = data === " " || data.endsWith(" ") ? "space" : "key";
+    }
+    if (kind) twPlayOnce(kind);
+  }
+  ["#editor", "#chapterTitleInput"].forEach((sel) => {
+    const el = $(sel);
+    if (!el) return;
+    el.addEventListener("keydown", typewriterKeyHandler);
+    el.addEventListener("beforeinput", typewriterInputHandler);
+    el.addEventListener("input", typewriterInputHandler);
+  });
 
   function applyAppearance() {
     document.documentElement.style.setProperty("--app-font-scale", String(appearanceState.font / 100));
     /* zoom é o equivalente web do DPI: escala layout inteiro, sem estourar */
     document.body.style.zoom = String(appearanceState.dpi / 100);
+    /* textura e fundo: somente o papel do editor */
+    const paper = $("#paper");
+    if (paper) {
+      paper.dataset.texture = appearanceState.texture;
+      paper.dataset.editorBg = appearanceState.editorBg;
+      paper.style.setProperty("--texture-opacity", String(appearanceState.textureOpacity / 100));
+    }
+    const bgLabel = $("#editorBgLabel");
+    if (bgLabel) bgLabel.textContent = `Fundo: ${EDITOR_BG_LABELS[appearanceState.editorBg]}`;
+    const bgDot = $("#editorBgDot");
+    if (bgDot) bgDot.style.background = EDITOR_BG_DOTS[appearanceState.editorBg];
+    if (twGain) twGain.gain.value = (appearanceState.soundVol / 100) * 0.9;
     safeStore.set(KEYS.appearance, appearanceState);
     const sync = (numId, rangeId, value) => {
       const num = $(numId);
@@ -908,6 +1266,20 @@
     };
     sync("#appearanceDpiNum", "#appearanceDpiRange", appearanceState.dpi);
     sync("#appearanceFontNum", "#appearanceFontRange", appearanceState.font);
+    sync("#appearanceSoundVolNum", "#appearanceSoundVolRange", appearanceState.soundVol);
+    sync("#appearanceTextureOpacityNum", "#appearanceTextureOpacityRange", appearanceState.textureOpacity);
+    const snd = $("#appearanceSound");
+    if (snd) snd.checked = appearanceState.sound;
+    const tex = $("#appearanceTexture");
+    if (tex) tex.value = appearanceState.texture;
+    const ebg = $("#appearanceEditorBg");
+    if (ebg) ebg.value = appearanceState.editorBg;
+    const sk = $("#appearanceSoundKind");
+    if (sk) sk.value = appearanceState.soundKind;
+    const volRow = $("#appearanceSoundVolRow");
+    if (volRow) volRow.classList.toggle("is-disabled", !appearanceState.sound);
+    const texRow = $("#appearanceTextureOpacityRow");
+    if (texRow) texRow.classList.toggle("is-disabled", appearanceState.texture === "none");
   }
 
   function bindAppearanceControl(key, numSel, rangeSel) {
@@ -927,6 +1299,33 @@
   }
   bindAppearanceControl("dpi", "#appearanceDpiNum", "#appearanceDpiRange");
   bindAppearanceControl("font", "#appearanceFontNum", "#appearanceFontRange");
+  bindAppearanceControl("soundVol", "#appearanceSoundVolNum", "#appearanceSoundVolRange");
+  bindAppearanceControl("textureOpacity", "#appearanceTextureOpacityNum", "#appearanceTextureOpacityRange");
+
+  $("#appearanceSound").addEventListener("change", (event) => {
+    appearanceState.sound = event.target.checked;
+    applyAppearance();
+    if (appearanceState.sound) playTypewriter("key");
+  });
+  $("#appearanceTexture").addEventListener("change", (event) => {
+    appearanceState.texture = TEXTURE_CHOICES.includes(event.target.value) ? event.target.value : "none";
+    applyAppearance();
+  });
+  $("#appearanceEditorBg").addEventListener("change", (event) => {
+    appearanceState.editorBg = EDITOR_BG_CHOICES.includes(event.target.value) ? event.target.value : "claro";
+    applyAppearance();
+  });
+  $("#appearanceSoundKind").addEventListener("change", (event) => {
+    appearanceState.soundKind = SOUND_KINDS.includes(event.target.value) ? event.target.value : "classica";
+    applyAppearance();
+    if (appearanceState.sound) playTypewriter("key");
+  });
+  /* alterna rápido claro → sépia → preto total na barra de ferramentas */
+  $("#editorBgToggle").addEventListener("click", () => {
+    const i = EDITOR_BG_CHOICES.indexOf(appearanceState.editorBg);
+    appearanceState.editorBg = EDITOR_BG_CHOICES[(i + 1) % EDITOR_BG_CHOICES.length];
+    applyAppearance();
+  });
 
   const appearanceReaderInputs = ["#appearanceReaderNum", "#appearanceReaderRange"];
   appearanceReaderInputs.forEach((sel) => {
@@ -944,6 +1343,12 @@
   $("#appearanceReset").addEventListener("click", () => {
     appearanceState.dpi = 100;
     appearanceState.font = 100;
+    appearanceState.sound = false;
+    appearanceState.soundVol = 70;
+    appearanceState.soundKind = "classica";
+    appearanceState.texture = "none";
+    appearanceState.textureOpacity = 60;
+    appearanceState.editorBg = "claro";
     applyAppearance();
     readerScale = applyScale(1);
     toast("Aparência restaurada.");
@@ -969,7 +1374,7 @@
     $("#modePreview").classList.toggle("is-active", mode === "preview");
     $("#editorStage").classList.toggle("hidden", mode === "preview");
     $("#toolbar").classList.toggle("hidden", mode === "preview");
-    if (mode === "preview") clearImgSelection();
+    if (mode === "preview") { clearImgSelection(); stopDictationUI(true); }
     $("#previewStage").classList.toggle("hidden", mode !== "preview");
     if (mode === "preview") {
       saveCurrentEditor();

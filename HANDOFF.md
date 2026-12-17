@@ -1,7 +1,7 @@
 # Vellum — pacote para continuar o desenvolvimento
 
 Estúdio de livros offline (escrever, prévia/leitura e exportar EPUB) em
-WebView Android. Versão atual do APK: **1.0** (`versionCode 1`, **Android 11+**,
+WebView Android. Versão atual do APK: **1.1** (`versionCode 2`, **Android 11+**,
 `minSdkVersion 30`, `targetSdkVersion 34`), pacote `studio.vellum.app`.
 
 ## Mapa do projeto
@@ -90,12 +90,33 @@ python3 -c "import json;from core.epubgen import BOOK_CSS;open('web/bookcss.js',
 - **Tela mais aproveitada:** app até 1760px, editor em altura cheia no
   celular/tablet (rolagem interna), papel até 880px em telas grandes e
   leitor maior (1360×94dvh).
+- **1.1 — som, papel e voz:**
+  - **Som de máquina de escrever** sintetizado (WebAudio, sem arquivos):
+    4 perfis (Clássica, Silenciosa, Elétrica, Portátil leve) + volume;
+    teclado físico via `keydown` e **teclado virtual via
+    `beforeinput`/`input`** classificados por `inputType`, com
+    deduplicação de 55 ms entre as duas vias.
+  - **Texturas de papel do editor** (Fibra/Linho/Kraft/Envelhecido via
+    gradientes CSS no `#paper::after`) com opacidade — prévia/leitor/EPUB
+    intocados.
+  - **Fundo do editor** claro/sépia/**preto total** (botão rápido na
+    barra de ferramentas + Aparência), independente dos temas do papel
+    da prévia/leitor.
+  - **Tema Noturno OLED**: terceiro tema do app (`[data-theme="oled"]`,
+    preto puro `#000`, sem orbes) no ciclo Claro → Noturno → OLED.
+  - **Ditado por voz**: ponte `VellumVoice` no `MainActivity`
+    (`SpeechRecognizer` no aparelho quando disponível — API 31+ — com
+    `EXTRA_PREFER_OFFLINE`, permissão `RECORD_AUDIO` e `<queries>` no
+    manifesto) → resultados parciais/finais ao vivo no cursor, reinício
+    automático em pausas/erros curtos. Em aparelhos sem suporte offline
+    real, o serviço padrão pode usar internet (o aviso na tela diz qual
+    modo está ativo).
 
 ## Dados do usuário (localStorage do WebView)
 
 - `vellum.library.v1` / `vellum.writer.v1` — biblioteca e livros (capítulos HTML)
 - `vellum.readerScale`, `vellum.paper`, `vellum.theme` — leitura/tema
-- `vellum.appearance.v1` — `{dpi, font}` de Aparência
+- `vellum.appearance.v1` — `{dpi, font, sound, soundVol, soundKind, texture, textureOpacity, editorBg}` de Aparência
 
 ## Próximos passos sugeridos
 

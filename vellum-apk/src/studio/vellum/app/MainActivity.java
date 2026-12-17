@@ -1,13 +1,18 @@
 package studio.vellum.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.util.Base64;
 import android.util.Log;
 import android.webkit.CookieManager;
@@ -28,7 +33,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.Locale;
+
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final String HOST = "vellum.local";
@@ -41,6 +49,155 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private boolean showingOffline = false;
     private boolean lowRamDevice = false;
+
+    /* ditado por voz (reconhecimento no aparelho, quando disponível) */
+    private static final int REQ_AUDIO = 4201;
+    private SpeechRecognizer recognizer;
+    private String pendingVoiceLang;
+
+    private void callDictation(String method, String textArg) {
+        runOnUiThread(() -> {
+            if (webView == null) return;
+            String arg = "";
+            if (textArg != null) {
+                try {
+                    arg = "(" + JSONObject.quote(textArg) + ")";
+                } catch (Exception ignored) {
+                    arg = "(\"\")";
+                }
+            }
+            webView.evaluateJavascript(
+                    "window.VellumDictation&&window.VellumDictation." + method + arg, null);
+        });
+    }
+
+    private void destroyRecognizer() {
+        if (recognizer != null) {
+            try {
+                recognizer.destroy();
+            } catch (Exception ignored) {
+            }
+            recognizer = null;
+        }
+    }
+
+    private void startListeningInternal(String lang) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            pendingVoiceLang = lang;
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO);
+            callDictation("onPermissionPending", null);
+            return;
+        }
+        destroyRecognizer();
+        boolean onDevice = false;
+        try {
+            if (Build.VERSION.SDK_INT >= 31
+                    && SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
+                recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
+                onDevice = true;
+            }
+        } catch (Exception ignored) {
+            onDevice = false;
+        }
+        if (!onDevice) {
+            recognizer = SpeechRecognizer.createSpeechRecognizer(this);
+        }
+        recognizer.setRecognitionListener(new RecognitionListener() {
+            @Override public void onReadyForSpeech(Bundle params) { callDictation("onReady", null); }
+            @Override public void onBeginningOfSpeech() { }
+            @Override public void onRmsChanged(float rmsdB) { }
+            @Override public void onBufferReceived(byte[] buffer) { }
+            @Override public void onEndOfSpeech() { }
+            @Override public void onError(int error) {
+                runOnUiThread(() -> {
+                    if (webView != null) {
+                        webView.evaluateJavascript(
+                                "window.VellumDictation&&window.VellumDictation.onError(" + error + ")", null);
+                    }
+                });
+            }
+            @Override public void onResults(Bundle results) {
+                ArrayList<String> m = results == null ? null
+                        : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                callDictation("onFinal", m == null || m.isEmpty() ? "" : m.get(0));
+            }
+            @Override public void onPartialResults(Bundle results) {
+                ArrayList<String> m = results == null ? null
+                        : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                if (m != null && !m.isEmpty()) callDictation("onPartial", m.get(0));
+            }
+            @Override public void onEvent(int eventType, Bundle params) { }
+        });
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        intent.putExtra("android.speech.extra.PREFER_OFFLINE", true);
+        intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        try {
+            recognizer.startListening(intent);
+        } catch (Exception e) {
+            webView.evaluateJavascript(
+                    "window.VellumDictation&&window.VellumDictation.onError(5)", null);
+        }
+    }
+
+    private class VoiceBridge {
+        /* "ondevice:33" | "online:33" | "none:33" (nível:SDK) */
+        @JavascriptInterface
+        public String supportInfo() {
+            try {
+                boolean onDev = Build.VERSION.SDK_INT >= 31
+                        && SpeechRecognizer.isOnDeviceRecognitionAvailable(MainActivity.this);
+                boolean any = SpeechRecognizer.isRecognitionAvailable(MainActivity.this);
+                return (onDev ? "ondevice" : any ? "online" : "none")
+                        + ":" + Build.VERSION.SDK_INT;
+            } catch (Exception e) {
+                return "none:" + Build.VERSION.SDK_INT;
+            }
+        }
+
+        @JavascriptInterface
+        public void startDictation(String lang) {
+            String l = lang == null || lang.isEmpty() ? "pt-BR" : lang;
+            runOnUiThread(() -> startListeningInternal(l));
+        }
+
+        @JavascriptInterface
+        public void stopDictation() {
+            runOnUiThread(() -> {
+                if (recognizer != null) {
+                    try {
+                        recognizer.stopListening();
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_AUDIO) return;
+        boolean granted = grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        if (granted && pendingVoiceLang != null) {
+            String lang = pendingVoiceLang;
+            pendingVoiceLang = null;
+            startListeningInternal(lang);
+        } else {
+            pendingVoiceLang = null;
+            runOnUiThread(() -> {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                            "window.VellumDictation&&window.VellumDictation.onError(9)", null);
+                }
+            });
+        }
+    }
 
     @JavascriptInterface
     public void retry() {
@@ -133,6 +290,7 @@ public class MainActivity extends Activity {
 
         CookieManager.getInstance().setAcceptCookie(true);
         webView.addJavascriptInterface(this, "VellumApp");
+        webView.addJavascriptInterface(new VoiceBridge(), "VellumVoice");
 
         webView.setWebViewClient(new AppClient());
         webView.setWebChromeClient(new AppChromeClient());
@@ -301,6 +459,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        destroyRecognizer();
         if (webView != null) {
             webView.stopLoading();
             webView.destroy();

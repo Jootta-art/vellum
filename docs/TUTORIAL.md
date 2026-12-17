@@ -93,6 +93,23 @@ Selecione o texto antes de aplicar. No celular a barra rola para os lados.
 | Imagem | Insere uma imagem (seção 5) |
 | Separador | Linha horizontal decorativa (troca de cena) |
 | **T** (último) | **Limpa toda a formatação** da seleção |
+| **Fundo: …** (canto direito) | Alterna o fundo da folha: **Claro → Sépia → Preto total** (letras brancas) — só no editor |
+| Microfone | **Dita o texto por voz** no cursor (ver abaixo) |
+
+### Ditar por voz (offline quando o aparelho permite)
+
+Toque no **microfone** da barra de ferramentas, autorize o acesso ao
+microfone na primeira vez e fale: o texto aparece ao vivo no cursor, frase
+a frase, já respeitando o idioma do livro. Toque de novo para encerrar.
+
+- Usa o reconhecedor de voz **do próprio aparelho**, com preferência pelo
+  modo **no aparelho (offline)** — quando o aparelho/Android suporta
+  (Android 12+ e pacote de voz do idioma baixado em *Configurações ›
+  Entrada de voz*). Se só houver o modo comum, ele pode usar internet.
+- Se aparecer “voz offline não disponível”, baixe o pacote do idioma ou
+  use com internet; a escrita normal não muda.
+- Silêncios e falhas curtas são retomados sozinhos; trocar de capítulo ou
+  ir para a prévia encerra o ditado.
 
 Botões de bloco (H2/H3/Citação) funcionam como liga/desliga: aplicar de novo
 volta o parágrafo ao normal. No teclado físico do computador, Ctrl+B/I/U
@@ -161,7 +178,12 @@ Botão **T** no topo (ou a seção *Aparência* no painel do livro):
 | **Escala da interface (DPI)** | 80–150% | Aproxima/afasta **tudo** (como a densidade do aparelho) |
 | **Fonte do app** | 85–140% | Texto do editor e títulos do capítulo |
 | **Fonte da leitura** | 82–135% | Texto da prévia/leitor — sincronizado com os botões **A−/A+** |
-| **Restaurar padrões** | — | Volta tudo para 100% |
+| **Fundo do editor** | Claro / Sépia / Preto total | Cor da folha só na escrita (preto = fundo `#000`, letras brancas). Também alternável pelo botão **Fundo** na barra de ferramentas |
+| **Som de máquina de escrever** | Liga/desliga | Som sintetizado das teclas ao digitar no editor/título (tecla, espaço, apagar e Enter com sininho) — funciona também no **teclado virtual do celular**, detectado pela digitação (colar texto não toca) |
+| **Tipo de máquina** | 4 opções | **Clássica (1920)**, **Silenciosa**, **Elétrica (anos 70)** e **Portátil leve** |
+| **Volume do som** | 0–100% | Altura do som das teclas |
+| **Textura do papel + opacidade** | 5 opções, 0–100% | Fibra, linho, kraft ou envelhecido **só no editor** — prévia e EPUB ficam limpos |
+| **Restaurar padrões** | — | Volta tudo para 100% / desligado / claro |
 
 Cada ajuste tem slider + número e fica **salvo neste aparelho**.
 
@@ -231,9 +253,12 @@ Na Biblioteca, botão **Importar EPUB**:
 
 ## 13. Tema do app
 
-O botão **sol/lua** no topo alterna o tema **escuro/claro** da interface
-(editor e painéis). A preferência fica salva. É independente do tema do
-papel na prévia/leitor (seção 8/9).
+O botão **sol/lua** no topo alterna entre **três temas** da interface a cada
+toque: **Claro → Noturno (escuro atual) → Noturno OLED (preto puro `#000`) →
+Claro…**. O OLED deixa o app inteiro em preto verdadeiro — melhor para
+telas OLED (economiza bateria) — mantendo a folha do editor como papel (o
+fundo dela é a opção da seção 4). A preferência fica salva. É independente
+do tema do papel na prévia/leitor (seção 8/9).
 
 ## 14. Resumo rápido
 
